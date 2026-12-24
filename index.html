@@ -1,1 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фотоархив — по датам</title>
+<style>
+  :root{
+    --bg:#070d18; --panel:#0f1524; --field:#141d33; --line:#22304f;
+    --text:#e8eefc; --muted:#8fa3c8; --accent:#e5ac00; --accent-dark:#cc9900;
+    --red:#dc2626;
+  }
+  *{box-sizing:border-box; font-family:Arial, sans-serif;}
+  body{margin:0; background:var(--bg); color:var(--text);}
+  .topbar{background:var(--accent); padding:12px 16px; display:flex; align-items:center; gap:12px;}
+  .topbar h1{font-size:19px; margin:0; color:#111;}
+  .wrap{max-width:1100px; margin:0 auto; padding:20px 14px 60px;}
+  .btn{padding:12px 20px; border:none; border-radius:12px; background:var(--accent);
+       color:#111; font-size:15px; font-weight:bold; cursor:pointer;}
+  .btn:hover{background:var(--accent-dark);}
+  .mini{padding:8px 14px; border-radius:10px; background:var(--field);
+        border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:13px;}
+  .mini:hover{border-color:var(--accent);}
+  .mini.red{background:var(--red); border-color:#b91c1c; color:#fff;}
+  #drop{border:2px dashed var(--line); border-radius:14px; padding:34px 16px;
+        text-align:center; color:var(--muted); font-size:15px; margin-bottom:16px;
+        transition:border-color .2s, background .2s;}
+  #drop.over{border-color:var(--accent); background:var(--panel);}
+  .stats{display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted);
+         margin-bottom:14px;}
+  .stats b{color:var(--text);}
+  details.panel{background:var(--panel); border-radius:14px; margin-bottom:12px; overflow:hidden;}
+  details.panel summary{padding:14px 18px; cursor:pointer; font-size:12px; letter-spacing:.5px;
+        color:var(--muted); text-transform:uppercase; user-select:none; list-style:none;
+        display:flex; align-items:center; gap:10px;}
+  details.panel summary::-webkit-details-marker{display:none;}
+  details.panel summary::before{content:"▸ "; color:var(--accent);}
+  details[open].panel summary::before{content:"▾ ";}
+  details.panel summary .cnt{margin-left:auto; color:var(--text); font-weight:bold;}
+  .inner{padding:0 18px 16px;}
+  details.month{background:var(--field); border-radius:12px; margin-bottom:10px; overflow:hidden;}
+  details.month summary{padding:11px 14px; cursor:pointer; font-size:14px; user-select:none;
+        list-style:none; display:flex; gap:10px; align-items:center;}
+  details.month summary::-webkit-details-marker{display:none;}
+  details.month summary::before{content:"▸ "; color:var(--accent);}
+  details[open].month summary::before{content:"▾ ";}
+  .dayhead{font-size:11px; letter-spacing:.5px; color:var(--muted); text-transform:uppercase;
+        margin:14px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;}
+  .tile{position:relative; border-radius:10px; overflow:hidden; background:#0a0f1c;
+        border:1px solid var(--line); cursor:pointer; aspect-ratio:1;}
+  .tile img{width:100%; height:100%; object-fit:cover; display:block;}
+  .tile .noimg{width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+        color:var(--muted); font-size:11px; text-align:center; padding:8px;}
+  .tile .dt{position:absolute; left:0; right:0; bottom:0; padding:3px 7px;
+        background:linear-gradient(transparent, rgba(0,0,0,.85));
+        font-size:11px; color:#fff;}
+  .tile .dup{position:absolute; top:6px; right:6px; background:var(--red); color:#fff;
+        font-size:10px; padding:2px 7px; border-radius:8px; font-weight:bold;}
+  #status{font-size:12px; color:var(--muted); margin:8px 0; font-family:monospace;}
+  #lightbox{position:fixed; inset:0; background:rgba(4,7,15,.94); display:none;
+        justify-content:center; align-items:center; z-index:100; cursor:zoom-out;}
+  #lightbox img{max-width:95%; max-height:92%; border-radius:10px;}
+  #lightbox .cap{position:absolute; top:12px; left:16px; font-size:13px; color:var(--muted);}
+  .foot{color:var(--muted); font-size:12px; text-align:center; margin-top:26px; line-height:1.6;}
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+</style>
+</head>
+<body>
 
+<div class="topbar"><h1>📷 Фотоархив — раскладка по датам</h1></div>
+
+<div class="wrap">
+  <div id="drop">Перетащите фотографии сюда<br><span style="font-size:12px">или нажмите «Загрузить фото»</span></div>
+
+  <div class="actions">
+    <button class="btn" onclick="document.getElementById('fp').click()">Загрузить фото</button>
+    <input type="file" id="fp" accept="image/*" multiple style="display:none">
+    <button class="mini red" onclick="clearAll()">Очистить всё</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div id="status"></div>
+  <div id="tree"></div>
+
+  <div class="foot">
+    Даты берутся из EXIF («Дата съёмки»). Если метки нет — берётся дата изменения файла (помечена *).<br>
+    Фото хранятся только в памяти вкладки: после закрытия страницы загрузите их заново.
+  </div>
+</div>
+
+<div id="lightbox" onclick="this.style.display='none'">
+  <div class="cap" id="lbCap"></div>
+  <img id="lbImg" alt="">
+</div>
+
+<script>
+// ================== СОСТОЯНИЕ ==================
+var items = [];   // {file, url, thumb, dt, exif, name, size, hash, dup}
+var loading = 0;
+
+// ================== EXIF: ЧТЕНИЕ ДАТЫ СЪЁМКИ ==================
+function asciiDate(dv, tiff, ptr, count){
+  var s = "";
+  for (var i = 0; i < count - 1; i++){
+    var c = dv.getUint8(ptr + i);
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  var m = s.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+}
+function exifDateIn(dv, tiff){
+  try{
+    var bo = dv.getUint16(tiff);
+    var le = (bo === 0x4949);
+    if (!le && bo !== 0x4D4D) return null;
+    function u16(o){ return dv.getUint16(o, le); }
+    function u32(o){ return dv.getUint32(o, le); }
+    var ifd0 = tiff + u32(tiff + 4);
+    var n = u16(ifd0), exifPtr = null, i, tag;
+    for (i = 0; i < n; i++){
+      var e = ifd0 + 2 + i * 12;
+      tag = u16(e);
+      if (tag === 0x8769) exifPtr = tiff + u32(e + 8);
+    }
+    // сначала ищем дату съёмки в Exif IFD, потом дату файла в IFD0
+    var passes = [];
+    if (exifPtr !== null) passes.push(exifPtr);
+    passes.push(ifd0);
+    var tags = [0x9003, 0x9004, 0x0132]; // DateTimeOriginal, DateTimeDigitized, DateTime
+    for (var p = 0; p < passes.length; p++){
+      var target = passes[p];
+      var nn = u16(target);
+      for (i = 0; i < nn; i++){
+        var e2 = target + 2 + i * 12;
+        var found = tags.indexOf(u16(e2));
+        if (found === -1) continue;
+        var type = u16(e2 + 2), cnt = u32(e2 + 4);
+        if (type !== 2) continue;
+        var ptr = cnt <= 4 ? e2 + 8 : tiff + u32(e2 + 8);
+        var d = asciiDate(dv, tiff, ptr, cnt);
+        if (d && !isNaN(d.getTime())) return d;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function parsePhotoDate(buf){
+  var dv = new DataView(buf);
+  // JPEG
+  if (dv.byteLength > 4 && dv.getUint16(0) === 0xFFD8){
+    var off = 2;
+    while (off < dv.byteLength - 4){
+      if (dv.getUint8(off) !== 0xFF){ off++; continue; }
+      var m = dv.getUint8(off + 1);
+      if (m === 0xD8 || (m >= 0xD0 && m <= 0xD7)){ off += 2; continue; }
+      if (m === 0xDA) break; // дальше идут сами данные изображения
+      var len = dv.getUint16(off + 2);
+      if (len < 2) break;
+      if (m === 0xE1 && dv.getUint32(off + 4) === 0x45786966 && dv.getUint16(off + 8) === 0){
+        var d = exifDateIn(dv, off + 10);
+        if (d) return d;
+      }
+      off += 2 + len;
+    }
+    return null;
+  }
+  // PNG с блоком eXIf
+  if (dv.byteLength > 8 && dv.getUint32(0) === 0x89504E47){
+    var o = 8;
+    while (o + 12 <= dv.byteLength){
+      var cl = dv.getUint32(o), ct = dv.getUint32(o + 4);
+      if (ct === 0x65584966) return exifDateIn(dv, o + 8);
+      o += 12 + cl;
+      if (ct === 0x49454E44) break;
+    }
+  }
+  return null;
+}
+
+// ================== ЗАГРУЗКА ==================
+async function quickHash(file){
+  try{
+    var head = file.slice(0, 65536);
+    var tail = file.size > 131072 ? file.slice(file.size - 65536) : new Blob([]);
+    var buf = new Uint8Array(await head.arrayBuffer());
+    var buf2 = new Uint8Array(await tail.arrayBuffer());
+    var all = new Uint8Array(buf.length + buf2.length + 8);
+    all.set(buf); all.set(buf2, buf.length);
+    new DataView(all.buffer).setFloat64(all.length - 8, file.size);
+    var digest = await crypto.subtle.digest("SHA-256", all);
+    return Array.from(new Uint8Array(digest)).slice(0, 12)
+      .map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  }catch(e){ return null; }
+}
+
+async function handleFiles(list){
+  var files = Array.from(list).filter(function(f){ return f.type.indexOf("image/") === 0; });
+  if (!files.length) return;
+  loading += files.length;
+  setStatus("Обработка: осталось " + loading);
+  for (var i = 0; i < files.length; i++){
+    var f = files[i];
+    try{
+      var buf = await f.slice(0, 262144).arrayBuffer();
+      var dt = parsePhotoDate(buf);
+      if (!dt && f.size <= 20 * 1024 * 1024){
+        try { dt = parsePhotoDate(await f.arrayBuffer()); } catch(e){}
+      }
+      var fromExif = !!dt;
+      if (!dt) dt = new Date(f.lastModified);
+      var hash = await quickHash(f);
+      var url = URL.createObjectURL(f);
+      var thumb = null;
+      try{
+        var bmp = await createImageBitmap(f);
+        var k = Math.min(1, 340 / Math.max(bmp.width, bmp.height));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(bmp.width * k));
+        c.height = Math.max(1, Math.round(bmp.height * k));
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        thumb = await new Promise(function(res){
+          c.toBlob(function(b){ res(b ? URL.createObjectURL(b) : null); }, "image/jpeg", 0.82);
+        });
+        bmp.close();
+      }catch(e){}
+      items.push({file: f, url: url, thumb: thumb, dt: dt, exif: fromExif,
+                  name: f.name, size: f.size, hash: hash, dup: false});
+    }catch(e){
+      setStatus("Не удалось прочитать: " + f.name);
+    }
+    loading--;
+  }
+  markDups();
+  render();
+  setStatus(loading ? "Обработка: осталось " + loading : "");
+}
+
+function markDups(){
+  var seen = {};
+  items.forEach(function(it){
+    it.dup = !!it.hash && seen[it.hash];
+    if (it.hash) seen[it.hash] = true;
+  });
+}
+
+function setStatus(s){ document.getElementById("status").textContent = s; }
+function clearAll(){
+  items.forEach(function(it){
+    if (it.url) URL.revokeObjectURL(it.url);
+    if (it.thumb) URL.revokeObjectURL(it.thumb);
+  });
+  items = []; render(); setStatus("");
+}
+
+// ================== РЕНДЕР ДЕРЕВА ==================
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function fmtDay(d){ return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear(); }
+function monthName(m){
+  return ["Январь","Февраль","Март","Апрель","Май","Июнь",
+          "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"][m];
+}
+function weekday(d){
+  return ["вс","пн","вт","ср","чт","пт","сб"][d.getDay()];
+}
+
+function render(){
+  var tree = document.getElementById("tree");
+  tree.innerHTML = "";
+  items.sort(function(a, b){ return a.dt - b.dt; });
+
+  // дерево: год -> месяц -> день
+  var years = {};
+  items.forEach(function(it){
+    var y = it.dt.getFullYear(), m = it.dt.getMonth(), d = it.dt.getDate();
+    if (!years[y]) years[y] = {};
+    if (!years[y][m]) years[y][m] = {};
+    if (!years[y][m][d]) years[y][m][d] = [];
+    years[y][m][d].push(it);
+  });
+
+  var yearKeys = Object.keys(years).sort();
+  var lastYear = yearKeys[yearKeys.length - 1];
+
+  yearKeys.forEach(function(yk){
+    var months = years[yk];
+    var mKeys = Object.keys(months).sort(function(a, b){ return a - b; });
+    var lastMonth = mKeys[mKeys.length - 1];
+
+    var det = document.createElement("details");
+    det.className = "panel";
+    det.open = (yk === lastYear);
+    det.innerHTML = "<summary>Год " + yk +
+      "<span class='cnt'>" + items.filter(function(it){ return it.dt.getFullYear() === +yk; }).length + " фото</span></summary>" +
+      "<div class='inner'></div>";
+    var inner = det.querySelector(".inner");
+
+    mKeys.forEach(function(mk){
+      var days = months[mk];
+      var dKeys = Object.keys(days).sort(function(a, b){ return a - b; });
+      var cntM = 0;
+      dKeys.forEach(function(dk){ cntM += days[dk].length; });
+
+      var md = document.createElement("details");
+      md.className = "month";
+      md.open = (yk === lastYear && mk === lastMonth);
+      md.innerHTML = "<summary>" + monthName(+mk) + " " + yk +
+        "<span class='cnt'>" + cntM + " фото</span></summary>" +
+        "<div class='inner'></div>";
+      var minner = md.querySelector(".inner");
+
+      dKeys.forEach(function(dk){
+        var dayArr = days[dk];
+        var dh = document.createElement("div");
+        dh.className = "dayhead";
+        dh.textContent = fmtDay(dayArr[0].dt) + " · " + weekday(dayArr[0].dt) +
+                         " · " + dayArr.length;
+        minner.appendChild(dh);
+        var grid = document.createElement("div");
+        grid.className = "grid";
+        dayArr.forEach(function(it){ grid.appendChild(tileEl(it)); });
+        minner.appendChild(grid);
+      });
+      inner.appendChild(md);
+    });
+    tree.appendChild(det);
+  });
+
+  // сводка
+  var st = document.getElementById("stats");
+  if (!items.length){ st.innerHTML = "Фотографий пока нет."; return; }
+  var dupCount = items.filter(function(i){ return i.dup; }).length;
+  st.innerHTML = "Всего: <b>" + items.length + "</b>" +
+    " · период: <b>" + fmtDay(items[0].dt) + " — " + fmtDay(items[items.length - 1].dt) + "</b>" +
+    (dupCount ? " · возможно дублей: <b>" + dupCount + "</b>" : "");
+}
+
+function tileEl(it){
+  var t = document.createElement("div");
+  t.className = "tile";
+  var d = it.dt;
+  var label = pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2);
+  t.innerHTML = it.thumb ? '<img loading="lazy" src="' + it.thumb + '">' :
+                           '<div class="noimg">нет превью</div>';
+  var cap = document.createElement("div");
+  cap.className = "dt";
+  cap.textContent = label + (it.exif ? "" : " *");
+  t.appendChild(cap);
+  if (it.dup){
+    var b = document.createElement("div");
+    b.className = "dup"; b.textContent = "дубль";
+    t.appendChild(b);
+  }
+  t.onclick = function(){
+    var lb = document.getElementById("lightbox");
+    document.getElementById("lbImg").src = it.url;
+    document.getElementById("lbCap").textContent =
+      it.name + " · " + fmtDay(d) + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes()) +
+      (it.exif ? " · EXIF" : " · дата файла");
+    lb.style.display = "flex";
+  };
+  return t;
+}
+
+// ================== СОБЫТИЯ ==================
+var fp = document.getElementById("fp");
+fp.addEventListener("change", function(e){ handleFiles(e.target.files); fp.value = ""; });
+
+var drop = document.getElementById("drop");
+document.addEventListener("dragover", function(e){
+  e.preventDefault(); drop.classList.add("over");
+});
+document.addEventListener("dragleave", function(e){
+  if (e.relatedTarget === null) drop.classList.remove("over");
+});
+document.addEventListener("drop", function(e){
+  e.preventDefault(); drop.classList.remove("over");
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+</script>
+</body>
+</html>
