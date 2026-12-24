@@ -6,30 +6,42 @@
 <title>Фотоархив — по датам</title>
 <style>
   :root{
-    --bg:#070d18; --panel:#0f1524; --field:#141d33; --line:#22304f;
-    --text:#e8eefc; --muted:#8fa3c8; --accent:#e5ac00; --accent-dark:#cc9900;
-    --red:#dc2626;
+    --bg:#3d3d3d; --panel:#484848; --field:#555555; --field2:#5e5e5e;
+    --line:#6a6a6a; --text:#f4f4f4; --muted:#b9b9b9;
+    --accent:#ff6d00; --accent-dark:#e65100; --red:#d84315;
   }
   *{box-sizing:border-box; font-family:Arial, sans-serif;}
   body{margin:0; background:var(--bg); color:var(--text);}
-  .topbar{background:var(--accent); padding:12px 16px; display:flex; align-items:center; gap:12px;}
-  .topbar h1{font-size:19px; margin:0; color:#111;}
-  .wrap{max-width:1100px; margin:0 auto; padding:20px 14px 60px;}
-  .btn{padding:12px 20px; border:none; border-radius:12px; background:var(--accent);
-       color:#111; font-size:15px; font-weight:bold; cursor:pointer;}
+  .wrap{max-width:1100px; margin:0 auto; padding:26px 16px 60px;}
+  h1{font-size:20px; margin:0 0 18px; letter-spacing:.3px;}
+  h1 .icon{color:var(--accent);}
+
+  .btn{padding:11px 24px; border:none; border-radius:22px; background:var(--accent);
+       color:#fff; font-size:14px; font-weight:bold; cursor:pointer;
+       letter-spacing:.5px; text-transform:uppercase;}
   .btn:hover{background:var(--accent-dark);}
-  .mini{padding:8px 14px; border-radius:10px; background:var(--field);
-        border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:13px;}
+  .mini{padding:9px 18px; border-radius:22px; background:var(--field);
+        border:1px solid var(--line); color:var(--text); cursor:pointer;
+        font-size:12px; letter-spacing:.4px; text-transform:uppercase;}
   .mini:hover{border-color:var(--accent);}
-  .mini.red{background:var(--red); border-color:#b91c1c; color:#fff;}
-  #drop{border:2px dashed var(--line); border-radius:14px; padding:34px 16px;
+  .mini.red{background:var(--red); border-color:transparent; color:#fff;}
+
+  .searchbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+        background:var(--panel); border-radius:12px; padding:12px 14px; margin-bottom:14px;}
+  .searchbar label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px;}
+  .searchbar input[type=date]{
+        background:var(--field); border:1px solid var(--line); border-radius:22px;
+        color:var(--text); padding:8px 14px; font-size:13px; color-scheme:dark;}
+  .searchbar input[type=date]:focus{outline:none; border-color:var(--accent);}
+
+  #drop{border:2px dashed var(--line); border-radius:14px; padding:32px 16px;
         text-align:center; color:var(--muted); font-size:15px; margin-bottom:16px;
         transition:border-color .2s, background .2s;}
   #drop.over{border-color:var(--accent); background:var(--panel);}
   .stats{display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted);
          margin-bottom:14px;}
   .stats b{color:var(--text);}
-  details.panel{background:var(--panel); border-radius:14px; margin-bottom:12px; overflow:hidden;}
+  details.panel{background:var(--panel); border-radius:12px; margin-bottom:12px; overflow:hidden;}
   details.panel summary{padding:14px 18px; cursor:pointer; font-size:12px; letter-spacing:.5px;
         color:var(--muted); text-transform:uppercase; user-select:none; list-style:none;
         display:flex; align-items:center; gap:10px;}
@@ -38,7 +50,7 @@
   details[open].panel summary::before{content:"▾ ";}
   details.panel summary .cnt{margin-left:auto; color:var(--text); font-weight:bold;}
   .inner{padding:0 18px 16px;}
-  details.month{background:var(--field); border-radius:12px; margin-bottom:10px; overflow:hidden;}
+  details.month{background:var(--field); border-radius:10px; margin-bottom:10px; overflow:hidden;}
   details.month summary{padding:11px 14px; cursor:pointer; font-size:14px; user-select:none;
         list-style:none; display:flex; gap:10px; align-items:center;}
   details.month summary::-webkit-details-marker{display:none;}
@@ -47,18 +59,18 @@
   .dayhead{font-size:11px; letter-spacing:.5px; color:var(--muted); text-transform:uppercase;
         margin:14px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px;}
   .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;}
-  .tile{position:relative; border-radius:10px; overflow:hidden; background:#0a0f1c;
+  .tile{position:relative; border-radius:10px; overflow:hidden; background:#333;
         border:1px solid var(--line); cursor:pointer; aspect-ratio:1;}
   .tile img{width:100%; height:100%; object-fit:cover; display:block;}
   .tile .noimg{width:100%; height:100%; display:flex; align-items:center; justify-content:center;
         color:var(--muted); font-size:11px; text-align:center; padding:8px;}
   .tile .dt{position:absolute; left:0; right:0; bottom:0; padding:3px 7px;
-        background:linear-gradient(transparent, rgba(0,0,0,.85));
+        background:linear-gradient(transparent, rgba(0,0,0,.8));
         font-size:11px; color:#fff;}
   .tile .dup{position:absolute; top:6px; right:6px; background:var(--red); color:#fff;
         font-size:10px; padding:2px 7px; border-radius:8px; font-weight:bold;}
   #status{font-size:12px; color:var(--muted); margin:8px 0; font-family:monospace;}
-  #lightbox{position:fixed; inset:0; background:rgba(4,7,15,.94); display:none;
+  #lightbox{position:fixed; inset:0; background:rgba(20,20,20,.95); display:none;
         justify-content:center; align-items:center; z-index:100; cursor:zoom-out;}
   #lightbox img{max-width:95%; max-height:92%; border-radius:10px;}
   #lightbox .cap{position:absolute; top:12px; left:16px; font-size:13px; color:var(--muted);}
@@ -68,15 +80,23 @@
 </head>
 <body>
 
-<div class="topbar"><h1>📷 Фотоархив — раскладка по датам</h1></div>
-
 <div class="wrap">
+  <h1><span class="icon">●</span> Фотоархив — раскладка по датам</h1>
+
   <div id="drop">Перетащите фотографии сюда<br><span style="font-size:12px">или нажмите «Загрузить фото»</span></div>
 
   <div class="actions">
     <button class="btn" onclick="document.getElementById('fp').click()">Загрузить фото</button>
     <input type="file" id="fp" accept="image/*" multiple style="display:none">
     <button class="mini red" onclick="clearAll()">Очистить всё</button>
+  </div>
+
+  <div class="searchbar">
+    <label>Дата с</label>
+    <input type="date" id="dateFrom">
+    <label>по</label>
+    <input type="date" id="dateTo">
+    <button class="mini" onclick="resetSearch()">Сбросить поиск</button>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -125,7 +145,6 @@ function exifDateIn(dv, tiff){
       tag = u16(e);
       if (tag === 0x8769) exifPtr = tiff + u32(e + 8);
     }
-    // сначала ищем дату съёмки в Exif IFD, потом дату файла в IFD0
     var passes = [];
     if (exifPtr !== null) passes.push(exifPtr);
     passes.push(ifd0);
@@ -149,14 +168,13 @@ function exifDateIn(dv, tiff){
 }
 function parsePhotoDate(buf){
   var dv = new DataView(buf);
-  // JPEG
   if (dv.byteLength > 4 && dv.getUint16(0) === 0xFFD8){
     var off = 2;
     while (off < dv.byteLength - 4){
       if (dv.getUint8(off) !== 0xFF){ off++; continue; }
       var m = dv.getUint8(off + 1);
       if (m === 0xD8 || (m >= 0xD0 && m <= 0xD7)){ off += 2; continue; }
-      if (m === 0xDA) break; // дальше идут сами данные изображения
+      if (m === 0xDA) break;
       var len = dv.getUint16(off + 2);
       if (len < 2) break;
       if (m === 0xE1 && dv.getUint32(off + 4) === 0x45786966 && dv.getUint16(off + 8) === 0){
@@ -167,7 +185,6 @@ function parsePhotoDate(buf){
     }
     return null;
   }
-  // PNG с блоком eXIf
   if (dv.byteLength > 8 && dv.getUint32(0) === 0x89504E47){
     var o = 8;
     while (o + 12 <= dv.byteLength){
@@ -252,7 +269,26 @@ function clearAll(){
     if (it.url) URL.revokeObjectURL(it.url);
     if (it.thumb) URL.revokeObjectURL(it.thumb);
   });
-  items = []; render(); setStatus("");
+  items = []; resetSearch(); setStatus("");
+}
+
+// ================== ПОИСК ПО ДАТЕ ==================
+function dateBounds(){
+  var fv = document.getElementById("dateFrom").value;
+  var tv = document.getElementById("dateTo").value;
+  var from = fv ? new Date(fv + "T00:00:00") : null;
+  var to   = tv ? new Date(tv + "T23:59:59") : null;
+  return {from: from, to: to};
+}
+function inRange(d, b){
+  if (b.from && d < b.from) return false;
+  if (b.to && d > b.to) return false;
+  return true;
+}
+function resetSearch(){
+  document.getElementById("dateFrom").value = "";
+  document.getElementById("dateTo").value = "";
+  render();
 }
 
 // ================== РЕНДЕР ДЕРЕВА ==================
@@ -269,11 +305,13 @@ function weekday(d){
 function render(){
   var tree = document.getElementById("tree");
   tree.innerHTML = "";
-  items.sort(function(a, b){ return a.dt - b.dt; });
 
-  // дерево: год -> месяц -> день
+  var b = dateBounds();
+  var shown = items.filter(function(it){ return inRange(it.dt, b); });
+  shown.sort(function(a, b2){ return a.dt - b2.dt; });
+
   var years = {};
-  items.forEach(function(it){
+  shown.forEach(function(it){
     var y = it.dt.getFullYear(), m = it.dt.getMonth(), d = it.dt.getDate();
     if (!years[y]) years[y] = {};
     if (!years[y][m]) years[y][m] = {};
@@ -286,20 +324,20 @@ function render(){
 
   yearKeys.forEach(function(yk){
     var months = years[yk];
-    var mKeys = Object.keys(months).sort(function(a, b){ return a - b; });
+    var mKeys = Object.keys(months).sort(function(a, b2){ return a - b2; });
     var lastMonth = mKeys[mKeys.length - 1];
 
     var det = document.createElement("details");
     det.className = "panel";
     det.open = (yk === lastYear);
     det.innerHTML = "<summary>Год " + yk +
-      "<span class='cnt'>" + items.filter(function(it){ return it.dt.getFullYear() === +yk; }).length + " фото</span></summary>" +
+      "<span class='cnt'>" + shown.filter(function(it){ return it.dt.getFullYear() === +yk; }).length + " фото</span></summary>" +
       "<div class='inner'></div>";
     var inner = det.querySelector(".inner");
 
     mKeys.forEach(function(mk){
       var days = months[mk];
-      var dKeys = Object.keys(days).sort(function(a, b){ return a - b; });
+      var dKeys = Object.keys(days).sort(function(a, b2){ return a - b2; });
       var cntM = 0;
       dKeys.forEach(function(dk){ cntM += days[dk].length; });
 
@@ -328,13 +366,16 @@ function render(){
     tree.appendChild(det);
   });
 
-  // сводка
   var st = document.getElementById("stats");
   if (!items.length){ st.innerHTML = "Фотографий пока нет."; return; }
-  var dupCount = items.filter(function(i){ return i.dup; }).length;
-  st.innerHTML = "Всего: <b>" + items.length + "</b>" +
-    " · период: <b>" + fmtDay(items[0].dt) + " — " + fmtDay(items[items.length - 1].dt) + "</b>" +
-    (dupCount ? " · возможно дублей: <b>" + dupCount + "</b>" : "");
+  var dupCount = shown.filter(function(i){ return i.dup; }).length;
+  var searching = b.from || b.to;
+  st.innerHTML = (searching
+      ? "Найдено: <b>" + shown.length + "</b> из " + items.length
+      : "Всего: <b>" + items.length + "</b>") +
+    (shown.length ? " · период: <b>" + fmtDay(shown[0].dt) + " — " + fmtDay(shown[shown.length - 1].dt) + "</b>" : "") +
+    (dupCount ? " · возможно дублей: <b>" + dupCount + "</b>" : "") +
+    (searching && !shown.length ? " · за этот период фото нет" : "");
 }
 
 function tileEl(it){
@@ -349,9 +390,9 @@ function tileEl(it){
   cap.textContent = label + (it.exif ? "" : " *");
   t.appendChild(cap);
   if (it.dup){
-    var b = document.createElement("div");
-    b.className = "dup"; b.textContent = "дубль";
-    t.appendChild(b);
+    var bb = document.createElement("div");
+    bb.className = "dup"; bb.textContent = "дубль";
+    t.appendChild(bb);
   }
   t.onclick = function(){
     var lb = document.getElementById("lightbox");
@@ -367,6 +408,9 @@ function tileEl(it){
 // ================== СОБЫТИЯ ==================
 var fp = document.getElementById("fp");
 fp.addEventListener("change", function(e){ handleFiles(e.target.files); fp.value = ""; });
+
+document.getElementById("dateFrom").addEventListener("change", render);
+document.getElementById("dateTo").addEventListener("change", render);
 
 var drop = document.getElementById("drop");
 document.addEventListener("dragover", function(e){
