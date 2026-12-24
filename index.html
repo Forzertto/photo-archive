@@ -12,7 +12,7 @@
   }
   *{box-sizing:border-box; font-family:Arial, sans-serif;}
   body{margin:0; background:var(--bg); color:var(--text);}
-  .wrap{max-width:1100px; margin:0 auto; padding:26px 16px 60px;}
+  .wrap{max-width:1150px; margin:0 auto; padding:26px 16px 60px;}
   h1{font-size:20px; margin:0 0 18px; letter-spacing:.3px;}
   h1 .icon{color:var(--accent);}
 
@@ -29,10 +29,12 @@
   .searchbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center;
         background:var(--panel); border-radius:12px; padding:12px 14px; margin-bottom:14px;}
   .searchbar label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px;}
-  .searchbar input[type=date]{
+  .searchbar input[type=date], .searchbar input[type=text], .searchbar select{
         background:var(--field); border:1px solid var(--line); border-radius:22px;
         color:var(--text); padding:8px 14px; font-size:13px; color-scheme:dark;}
-  .searchbar input[type=date]:focus{outline:none; border-color:var(--accent);}
+  .searchbar input[type=text]{min-width:190px;}
+  .searchbar input:focus, .searchbar select:focus{outline:none; border-color:var(--accent);}
+  .chk{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer; user-select:none;}
 
   #drop{border:2px dashed var(--line); border-radius:14px; padding:32px 16px;
         text-align:center; color:var(--muted); font-size:15px; margin-bottom:16px;
@@ -56,47 +58,91 @@
   details.month summary::-webkit-details-marker{display:none;}
   details.month summary::before{content:"▸ "; color:var(--accent);}
   details[open].month summary::before{content:"▾ ";}
+  details.month summary .cnt{margin-left:auto; color:var(--text); font-weight:bold; font-size:12px;}
   .dayhead{font-size:11px; letter-spacing:.5px; color:var(--muted); text-transform:uppercase;
         margin:14px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px;}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px;}
   .tile{position:relative; border-radius:10px; overflow:hidden; background:#333;
         border:1px solid var(--line); cursor:pointer; aspect-ratio:1;}
+  .tile:hover{border-color:var(--accent);}
   .tile img{width:100%; height:100%; object-fit:cover; display:block;}
   .tile .noimg{width:100%; height:100%; display:flex; align-items:center; justify-content:center;
         color:var(--muted); font-size:11px; text-align:center; padding:8px;}
-  .tile .dt{position:absolute; left:0; right:0; bottom:0; padding:3px 7px;
-        background:linear-gradient(transparent, rgba(0,0,0,.8));
-        font-size:11px; color:#fff;}
+  .tile .dt{position:absolute; left:0; right:0; bottom:0; padding:4px 7px;
+        background:linear-gradient(transparent, rgba(0,0,0,.85));
+        font-size:11px; color:#fff; display:flex; flex-direction:column; gap:2px;}
+  .tile .cap{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:bold; font-size:11px; color:#ffd54f;}
+  .tile .vbadge{position:absolute; top:6px; left:6px; background:rgba(0,0,0,.75); color:#fff;
+        font-size:10px; padding:2px 6px; border-radius:8px; font-weight:bold;}
   .tile .dup{position:absolute; top:6px; right:6px; background:var(--red); color:#fff;
         font-size:10px; padding:2px 7px; border-radius:8px; font-weight:bold;}
+  .tile .fav{position:absolute; bottom:26px; right:6px; color:#ffca28; font-size:14px; text-shadow:0 1px 3px #000;}
   #status{font-size:12px; color:var(--muted); margin:8px 0; font-family:monospace;}
-  #lightbox{position:fixed; inset:0; background:rgba(20,20,20,.95); display:none;
-        justify-content:center; align-items:center; z-index:100; cursor:zoom-out;}
-  #lightbox img{max-width:95%; max-height:92%; border-radius:10px;}
-  #lightbox .cap{position:absolute; top:12px; left:16px; font-size:13px; color:var(--muted);}
   .foot{color:var(--muted); font-size:12px; text-align:center; margin-top:26px; line-height:1.6;}
   .actions{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+
+  /* ===== МОДАЛЬНОЕ ОКНО ПРОСМОТРА / РЕДАКТОРА ===== */
+  #lightbox{position:fixed; inset:0; background:rgba(15,15,15,.96); display:none;
+        justify-content:center; align-items:center; z-index:100; padding:16px;}
+  #lightbox.show{display:flex;}
+  .lb-box{display:flex; gap:16px; width:100%; max-width:1280px; height:88vh;
+        background:var(--panel); border-radius:14px; padding:14px; overflow:hidden;}
+  .lb-media{flex:1; min-width:0; background:#1d1d1d; border-radius:10px;
+        display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .lb-media img, .lb-media video{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;}
+  .lb-side{width:340px; flex-shrink:0; display:flex; flex-direction:column; gap:10px; overflow-y:auto;}
+  .lb-head{display:flex; align-items:center; gap:8px;}
+  .lb-head .fname{font-size:13px; font-weight:bold; word-break:break-all; flex:1;}
+  .lb-close{background:var(--field); border:1px solid var(--line); color:var(--text);
+        border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:16px; font-weight:bold;}
+  .lb-close:hover{border-color:var(--accent);}
+  .field-lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:4px;}
+  .lb-side input[type=text], .lb-side textarea, .lb-side input[type=datetime-local]{
+        width:100%; background:var(--field); border:1px solid var(--line); border-radius:8px;
+        color:var(--text); padding:8px 10px; font-size:13px; color-scheme:dark;}
+  .lb-side textarea{min-height:74px; resize:vertical;}
+  .lb-side input:focus, .lb-side textarea:focus{outline:none; border-color:var(--accent);}
+  .lb-info{font-size:11px; color:var(--muted); line-height:1.5; background:var(--field);
+        border-radius:8px; padding:8px 10px; word-break:break-word;}
+  .lb-btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:8px;}
+  .lb-btn{flex:1; padding:10px 14px; border:none; border-radius:10px; cursor:pointer;
+        font-size:12px; font-weight:bold; text-transform:uppercase; letter-spacing:.3px;}
+  .lb-save{background:var(--accent); color:#fff;}
+  .lb-save:hover{background:var(--accent-dark);}
+  .lb-del{background:var(--red); color:#fff;}
+  .lb-mini{background:var(--field); border:1px solid var(--line); color:var(--text);}
+  @media (max-width: 850px){
+    .lb-box{flex-direction:column; height:92vh;}
+    .lb-side{width:100%; max-height:45vh;}
+  }
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <h1><span class="icon">●</span> Фотоархив — раскладка по датам</h1>
+  <h1><span class="icon">●</span> Фотоархив — по датам</h1>
 
-  <div id="drop">Перетащите фотографии сюда<br><span style="font-size:12px">или нажмите «Загрузить фото»</span></div>
+  <div id="drop">Перетащите фотографии и видео сюда<br><span style="font-size:12px">или нажмите «Загрузить фото и видео»</span></div>
 
   <div class="actions">
-    <button class="btn" onclick="document.getElementById('fp').click()">Загрузить фото</button>
-    <input type="file" id="fp" accept="image/*" multiple style="display:none">
+    <button class="btn" onclick="document.getElementById('fp').click()">Загрузить фото и видео</button>
+    <input type="file" id="fp" accept="image/*,video/*" multiple style="display:none">
     <button class="mini red" onclick="clearAll()">Очистить всё</button>
   </div>
 
   <div class="searchbar">
+    <input type="text" id="q" placeholder="Поиск: имя, подпись, описание...">
     <label>Дата с</label>
     <input type="date" id="dateFrom">
     <label>по</label>
     <input type="date" id="dateTo">
-    <button class="mini" onclick="resetSearch()">Сбросить поиск</button>
+    <select id="typeFilter">
+      <option value="all">Все</option>
+      <option value="image">Только фото</option>
+      <option value="video">Только видео</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="hideDups"> Скрыть дубли</label>
+    <button class="mini" onclick="resetSearch()">Сбросить фильтры</button>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -104,23 +150,119 @@
   <div id="tree"></div>
 
   <div class="foot">
-    Даты берутся из EXIF («Дата съёмки»). Если метки нет — берётся дата изменения файла (помечена *).<br>
-    Фото хранятся только в памяти вкладки: после закрытия страницы загрузите их заново.
+    Даты берутся из EXIF / метаданных MP4. Если метки нет — берётся дата файла (помечена *).<br>
+    Все загруженные фото, видео, подписи и правки сохраняются внутри программы и не пропадают после закрытия.
   </div>
 </div>
 
-<div id="lightbox" onclick="this.style.display='none'">
-  <div class="cap" id="lbCap"></div>
-  <img id="lbImg" alt="">
+<div id="lightbox">
+  <div class="lb-box">
+    <div class="lb-media" id="lbMedia"></div>
+    <div class="lb-side">
+      <div class="lb-head">
+        <div class="fname" id="lbName">—</div>
+        <button class="lb-close" onclick="closeLightbox()" title="Закрыть">✕</button>
+      </div>
+
+      <div class="field-lbl">Подпись / Название</div>
+      <input type="text" id="edCaption" placeholder="Например: Море, июль...">
+
+      <div class="field-lbl">Описание / Теги</div>
+      <textarea id="edNotes" placeholder="Заметки, люди, место съёмки..."></textarea>
+
+      <div class="field-lbl">Дата съёмки (можно изменить)</div>
+      <input type="datetime-local" id="edDate">
+      <div style="display:flex; gap:6px;">
+        <button class="mini" style="padding:6px 12px; font-size:11px;" onclick="resetEditDate()">Сбросить к исходной</button>
+        <label class="chk" style="margin-left:auto;"><input type="checkbox" id="edFav"> ★ Избранное</label>
+      </div>
+
+      <div class="lb-info" id="edInfo"></div>
+
+      <div class="lb-btns">
+        <button class="lb-btn lb-save" onclick="saveEdit()">Сохранить</button>
+        <button class="lb-btn lb-del" onclick="deleteCurrent()">Удалить</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
 // ================== СОСТОЯНИЕ ==================
-var items = [];   // {file, url, thumb, dt, exif, name, size, hash, dup}
+var items = [];          // метаданные всех записей
 var loading = 0;
+var db = null;
+var currentItem = null;  // элемент, открытый в редакторе
+var currentOrigUrl = null;
+var openState = {};      // какие годы/месяцы раскрыты
 
-// ================== EXIF: ЧТЕНИЕ ДАТЫ СЪЁМКИ ==================
-function asciiDate(dv, tiff, ptr, count){
+var DB_NAME = "PhotoArchiveDB";
+var DB_VER = 1;
+
+// ================== INDEXEDDB ==================
+function openDB(){
+  return new Promise(function(resolve, reject){
+    var req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = function(e){
+      var d = e.target.result;
+      if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", {keyPath: "id"});
+      if (!d.objectStoreNames.contains("thumbs")) d.createObjectStore("thumbs", {keyPath: "id"});
+      if (!d.objectStoreNames.contains("originals")) d.createObjectStore("originals", {keyPath: "id"});
+    };
+    req.onsuccess = function(e){ db = e.target.result; resolve(db); };
+    req.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+function idbPut(store, value){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(value);
+    tx.oncomplete = function(){ resolve(); };
+    tx.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+function idbGet(store, key){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction(store, "readonly");
+    var req = tx.objectStore(store).get(key);
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+function idbGetAll(store){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction(store, "readonly");
+    var req = tx.objectStore(store).getAll();
+    req.onsuccess = function(){ resolve(req.result || []); };
+    req.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+function idbDelete(store, key){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = function(){ resolve(); };
+    tx.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+function idbClearAll(){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction(["meta", "thumbs", "originals"], "readwrite");
+    tx.objectStore("meta").clear();
+    tx.objectStore("thumbs").clear();
+    tx.objectStore("originals").clear();
+    tx.oncomplete = function(){ resolve(); };
+    tx.onerror = function(e){ reject(e.target.error); };
+  });
+}
+
+// ================== EXIF: ДАТА СЪЁМКИ ФОТО ==================
+function asciiDate(dv, ptr, count){
   var s = "";
   for (var i = 0; i < count - 1; i++){
     var c = dv.getUint8(ptr + i);
@@ -148,25 +290,24 @@ function exifDateIn(dv, tiff){
     var passes = [];
     if (exifPtr !== null) passes.push(exifPtr);
     passes.push(ifd0);
-    var tags = [0x9003, 0x9004, 0x0132]; // DateTimeOriginal, DateTimeDigitized, DateTime
+    var tags = [0x9003, 0x9004, 0x0132];
     for (var p = 0; p < passes.length; p++){
       var target = passes[p];
       var nn = u16(target);
       for (i = 0; i < nn; i++){
         var e2 = target + 2 + i * 12;
-        var found = tags.indexOf(u16(e2));
-        if (found === -1) continue;
+        if (tags.indexOf(u16(e2)) === -1) continue;
         var type = u16(e2 + 2), cnt = u32(e2 + 4);
         if (type !== 2) continue;
         var ptr = cnt <= 4 ? e2 + 8 : tiff + u32(e2 + 8);
-        var d = asciiDate(dv, tiff, ptr, cnt);
+        var d = asciiDate(dv, ptr, cnt);
         if (d && !isNaN(d.getTime())) return d;
       }
     }
   }catch(e){}
   return null;
 }
-function parsePhotoDate(buf){
+function parseImageDate(buf){
   var dv = new DataView(buf);
   if (dv.byteLength > 4 && dv.getUint16(0) === 0xFFD8){
     var off = 2;
@@ -197,59 +338,190 @@ function parsePhotoDate(buf){
   return null;
 }
 
-// ================== ЗАГРУЗКА ==================
-async function quickHash(file){
+// ================== ДАТА ИЗ MP4 / MOV ==================
+function parseVideoDate(buf){
   try{
-    var head = file.slice(0, 65536);
-    var tail = file.size > 131072 ? file.slice(file.size - 65536) : new Blob([]);
+    var dv = new DataView(buf);
+    if (dv.byteLength < 16) return null;
+    if (dv.getUint32(4) !== 0x66747970) return null; // 'ftyp'
+    var off = 0, len = dv.byteLength;
+    while (off + 8 <= len){
+      var size = dv.getUint32(off);
+      var type = dv.getUint32(off + 4);
+      if (size === 1 && off + 16 <= len){
+        size = Number(dv.getBigUint64(off + 8));
+      }
+      if (size < 8) break;
+      if (type === 0x6D6F6F76){ // 'moov'
+        var end = Math.min(len, off + size);
+        var p = off + 8;
+        while (p + 8 <= end){
+          var s2 = dv.getUint32(p);
+          var t2 = dv.getUint32(p + 4);
+          if (s2 < 8) break;
+          if (t2 === 0x6D766864){ // 'mvhd'
+            var v = dv.getUint8(p + 8);
+            var sec = 0;
+            if (v === 1 && p + 20 <= end){
+              sec = Number(dv.getBigUint64(p + 12));
+            } else if (p + 12 <= end){
+              sec = dv.getUint32(p + 12);
+            }
+            if (sec > 0){
+              var d = new Date(Date.UTC(1904, 0, 1) + sec * 1000);
+              if (d.getFullYear() >= 1970 && d.getFullYear() <= 2100) return d;
+            }
+            break;
+          }
+          p += s2;
+        }
+      }
+      off += size;
+    }
+  }catch(e){}
+  return null;
+}
+
+// ================== ХЭШ И ПРЕВЬЮ ==================
+async function quickHash(blob){
+  try{
+    var head = blob.slice(0, 65536);
+    var tail = blob.size > 131072 ? blob.slice(blob.size - 65536) : new Blob([]);
     var buf = new Uint8Array(await head.arrayBuffer());
     var buf2 = new Uint8Array(await tail.arrayBuffer());
     var all = new Uint8Array(buf.length + buf2.length + 8);
     all.set(buf); all.set(buf2, buf.length);
-    new DataView(all.buffer).setFloat64(all.length - 8, file.size);
+    new DataView(all.buffer).setFloat64(all.length - 8, blob.size);
     var digest = await crypto.subtle.digest("SHA-256", all);
     return Array.from(new Uint8Array(digest)).slice(0, 12)
       .map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
   }catch(e){ return null; }
 }
 
+async function makeImageThumb(file){
+  try{
+    var bmp = await createImageBitmap(file);
+    var k = Math.min(1, 340 / Math.max(bmp.width, bmp.height));
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k));
+    c.height = Math.max(1, Math.round(bmp.height * k));
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    var blob = await new Promise(function(res){
+      c.toBlob(function(b){ res(b); }, "image/jpeg", 0.82);
+    });
+    var w = bmp.width, h = bmp.height;
+    bmp.close();
+    return {thumb: blob, width: w, height: h, duration: 0};
+  }catch(e){
+    return {thumb: null, width: 0, height: 0, duration: 0};
+  }
+}
+
+function makeVideoThumb(file){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.src = url;
+    var done = false;
+    function finish(thumb, w, h, dur){
+      if (done) return;
+      done = true;
+      URL.revokeObjectURL(url);
+      resolve({thumb: thumb || null, width: w || 0, height: h || 0, duration: dur || 0});
+    }
+    video.onloadedmetadata = function(){
+      var dur = video.duration || 0;
+      video.currentTime = Math.min(Math.max(0.1, dur * 0.1), Math.max(0.1, dur - 0.1), 2);
+    };
+    video.onseeked = function(){
+      try{
+        var w = video.videoWidth || 320;
+        var h = video.videoHeight || 180;
+        var k = Math.min(1, 340 / Math.max(w, h));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+        c.toBlob(function(b){ finish(b, w, h, video.duration); }, "image/jpeg", 0.8);
+      }catch(e){
+        finish(null, video.videoWidth, video.videoHeight, video.duration);
+      }
+    };
+    video.onerror = function(){ finish(null, 0, 0, 0); };
+    setTimeout(function(){ if (!done) finish(null, video.videoWidth, video.videoHeight, video.duration); }, 5000);
+  });
+}
+
+// ================== ЗАГРУЗКА И СОХРАНЕНИЕ В АРХИВ ==================
+function uid(){
+  return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+}
+
 async function handleFiles(list){
-  var files = Array.from(list).filter(function(f){ return f.type.indexOf("image/") === 0; });
+  var files = Array.from(list).filter(function(f){
+    return f.type.indexOf("image/") === 0 || f.type.indexOf("video/") === 0 ||
+           /\.(jpg|jpeg|png|gif|webp|bmp|mp4|mov|webm|mkv|avi|m4v)$/i.test(f.name);
+  });
   if (!files.length) return;
+
   loading += files.length;
-  setStatus("Обработка: осталось " + loading);
+  setStatus("Обработка и сохранение: осталось " + loading);
+
   for (var i = 0; i < files.length; i++){
     var f = files[i];
     try{
-      var buf = await f.slice(0, 262144).arrayBuffer();
-      var dt = parsePhotoDate(buf);
-      if (!dt && f.size <= 20 * 1024 * 1024){
-        try { dt = parsePhotoDate(await f.arrayBuffer()); } catch(e){}
+      var isVideo = f.type.indexOf("video/") === 0 ||
+                    /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(f.name);
+      var kind = isVideo ? "video" : "image";
+
+      var headBuf = await f.slice(0, 524288).arrayBuffer();
+      var dt = isVideo ? parseVideoDate(headBuf) : parseImageDate(headBuf);
+      if (!dt && !isVideo && f.size <= 20 * 1024 * 1024){
+        try { dt = parseImageDate(await f.arrayBuffer()); } catch(e){}
       }
-      var fromExif = !!dt;
-      if (!dt) dt = new Date(f.lastModified);
+      var fromMeta = !!dt;
+      if (!dt) dt = new Date(f.lastModified || Date.now());
+
       var hash = await quickHash(f);
-      var url = URL.createObjectURL(f);
-      var thumb = null;
-      try{
-        var bmp = await createImageBitmap(f);
-        var k = Math.min(1, 340 / Math.max(bmp.width, bmp.height));
-        var c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(bmp.width * k));
-        c.height = Math.max(1, Math.round(bmp.height * k));
-        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-        thumb = await new Promise(function(res){
-          c.toBlob(function(b){ res(b ? URL.createObjectURL(b) : null); }, "image/jpeg", 0.82);
-        });
-        bmp.close();
-      }catch(e){}
-      items.push({file: f, url: url, thumb: thumb, dt: dt, exif: fromExif,
-                  name: f.name, size: f.size, hash: hash, dup: false});
+      var preview = isVideo ? await makeVideoThumb(f) : await makeImageThumb(f);
+
+      var id = uid();
+      var meta = {
+        id: id,
+        kind: kind,
+        name: f.name,
+        mime: f.type || (isVideo ? "video/mp4" : "image/jpeg"),
+        size: f.size,
+        dt: dt.getTime(),
+        originalDt: dt.getTime(),
+        exif: fromMeta,
+        manualDate: false,
+        hash: hash,
+        dup: false,
+        caption: "",
+        notes: "",
+        favorite: false,
+        width: preview.width,
+        height: preview.height,
+        duration: preview.duration,
+        addedAt: Date.now()
+      };
+
+      await idbPut("meta", meta);
+      await idbPut("originals", {id: id, blob: f});
+      if (preview.thumb) await idbPut("thumbs", {id: id, blob: preview.thumb});
+
+      meta.thumbUrl = preview.thumb ? URL.createObjectURL(preview.thumb) : null;
+      items.push(meta);
     }catch(e){
       setStatus("Не удалось прочитать: " + f.name);
     }
     loading--;
   }
+
   markDups();
   render();
   setStatus(loading ? "Обработка: осталось " + loading : "");
@@ -258,21 +530,46 @@ async function handleFiles(list){
 function markDups(){
   var seen = {};
   items.forEach(function(it){
-    it.dup = !!it.hash && seen[it.hash];
+    it.dup = !!it.hash && !!seen[it.hash];
     if (it.hash) seen[it.hash] = true;
   });
 }
 
 function setStatus(s){ document.getElementById("status").textContent = s; }
-function clearAll(){
-  items.forEach(function(it){
-    if (it.url) URL.revokeObjectURL(it.url);
-    if (it.thumb) URL.revokeObjectURL(it.thumb);
-  });
-  items = []; resetSearch(); setStatus("");
+
+async function clearAll(){
+  if (!confirm("Удалить все фото, видео и подписи из архива?")) return;
+  closeLightbox();
+  items.forEach(function(it){ if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); });
+  items = [];
+  await idbClearAll();
+  resetSearch();
+  setStatus("Архив очищен");
 }
 
-// ================== ПОИСК ПО ДАТЕ ==================
+// ================== ЗАГРУЗКА АРХИВА ПРИ СТАРТЕ ==================
+async function loadArchive(){
+  try{
+    await openDB();
+    var metas = await idbGetAll("meta");
+    var thumbs = await idbGetAll("thumbs");
+    var thumbMap = {};
+    thumbs.forEach(function(t){ thumbMap[t.id] = t.blob; });
+
+    items = metas.map(function(m){
+      var tb = thumbMap[m.id] || null;
+      m.thumbUrl = tb ? URL.createObjectURL(tb) : null;
+      return m;
+    });
+
+    markDups();
+    render();
+  }catch(e){
+    setStatus("Ошибка загрузки архива: " + e);
+  }
+}
+
+// ================== ФИЛЬТРЫ И ПОИСК ==================
 function dateBounds(){
   var fv = document.getElementById("dateFrom").value;
   var tv = document.getElementById("dateTo").value;
@@ -286,20 +583,26 @@ function inRange(d, b){
   return true;
 }
 function resetSearch(){
+  document.getElementById("q").value = "";
   document.getElementById("dateFrom").value = "";
   document.getElementById("dateTo").value = "";
+  document.getElementById("typeFilter").value = "all";
+  document.getElementById("hideDups").checked = false;
   render();
 }
 
-// ================== РЕНДЕР ДЕРЕВА ==================
+// ================== РЕНДЕР ==================
 function pad(n){ return (n < 10 ? "0" : "") + n; }
 function fmtDay(d){ return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear(); }
 function monthName(m){
   return ["Январь","Февраль","Март","Апрель","Май","Июнь",
           "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"][m];
 }
-function weekday(d){
-  return ["вс","пн","вт","ср","чт","пт","сб"][d.getDay()];
+function weekday(d){ return ["вс","пн","вт","ср","чт","пт","сб"][d.getDay()]; }
+function fmtDuration(sec){
+  sec = Math.round(sec || 0);
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + pad(s);
 }
 
 function render(){
@@ -307,16 +610,31 @@ function render(){
   tree.innerHTML = "";
 
   var b = dateBounds();
-  var shown = items.filter(function(it){ return inRange(it.dt, b); });
+  var q = (document.getElementById("q").value || "").trim().toLowerCase();
+  var typeF = document.getElementById("typeFilter").value;
+  var hideDups = document.getElementById("hideDups").checked;
+
+  var shown = items.filter(function(it){
+    var dt = new Date(it.dt);
+    if (!inRange(dt, b)) return false;
+    if (typeF !== "all" && it.kind !== typeF) return false;
+    if (hideDups && it.dup) return false;
+    if (q){
+      var hay = (it.name + " " + (it.caption || "") + " " + (it.notes || "")).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
   shown.sort(function(a, b2){ return a.dt - b2.dt; });
 
   var years = {};
   shown.forEach(function(it){
-    var y = it.dt.getFullYear(), m = it.dt.getMonth(), d = it.dt.getDate();
+    var d = new Date(it.dt);
+    var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
     if (!years[y]) years[y] = {};
     if (!years[y][m]) years[y][m] = {};
-    if (!years[y][m][d]) years[y][m][d] = [];
-    years[y][m][d].push(it);
+    if (!years[y][m][day]) years[y][m][day] = [];
+    years[y][m][day].push(it);
   });
 
   var yearKeys = Object.keys(years).sort();
@@ -327,12 +645,16 @@ function render(){
     var mKeys = Object.keys(months).sort(function(a, b2){ return a - b2; });
     var lastMonth = mKeys[mKeys.length - 1];
 
+    var yKey = "y:" + yk;
+    var yOpen = (yKey in openState) ? openState[yKey] : (yk === lastYear);
+
     var det = document.createElement("details");
     det.className = "panel";
-    det.open = (yk === lastYear);
+    det.open = yOpen;
     det.innerHTML = "<summary>Год " + yk +
-      "<span class='cnt'>" + shown.filter(function(it){ return it.dt.getFullYear() === +yk; }).length + " фото</span></summary>" +
+      "<span class='cnt'>" + shown.filter(function(it){ return new Date(it.dt).getFullYear() === +yk; }).length + " эл.</span></summary>" +
       "<div class='inner'></div>";
+    det.addEventListener("toggle", function(){ openState[yKey] = det.open; });
     var inner = det.querySelector(".inner");
 
     mKeys.forEach(function(mk){
@@ -341,20 +663,24 @@ function render(){
       var cntM = 0;
       dKeys.forEach(function(dk){ cntM += days[dk].length; });
 
+      var mKey = "m:" + yk + "-" + mk;
+      var mOpen = (mKey in openState) ? openState[mKey] : (yk === lastYear && mk === lastMonth);
+
       var md = document.createElement("details");
       md.className = "month";
-      md.open = (yk === lastYear && mk === lastMonth);
+      md.open = mOpen;
       md.innerHTML = "<summary>" + monthName(+mk) + " " + yk +
-        "<span class='cnt'>" + cntM + " фото</span></summary>" +
+        "<span class='cnt'>" + cntM + " эл.</span></summary>" +
         "<div class='inner'></div>";
+      md.addEventListener("toggle", function(){ openState[mKey] = md.open; });
       var minner = md.querySelector(".inner");
 
       dKeys.forEach(function(dk){
         var dayArr = days[dk];
+        var d0 = new Date(dayArr[0].dt);
         var dh = document.createElement("div");
         dh.className = "dayhead";
-        dh.textContent = fmtDay(dayArr[0].dt) + " · " + weekday(dayArr[0].dt) +
-                         " · " + dayArr.length;
+        dh.textContent = fmtDay(d0) + " · " + weekday(d0) + " · " + dayArr.length;
         minner.appendChild(dh);
         var grid = document.createElement("div");
         grid.className = "grid";
@@ -367,50 +693,202 @@ function render(){
   });
 
   var st = document.getElementById("stats");
-  if (!items.length){ st.innerHTML = "Фотографий пока нет."; return; }
+  if (!items.length){ st.innerHTML = "Архив пока пуст."; return; }
+
+  var totalPhotos = items.filter(function(i){ return i.kind === "image"; }).length;
+  var totalVideos = items.filter(function(i){ return i.kind === "video"; }).length;
   var dupCount = shown.filter(function(i){ return i.dup; }).length;
-  var searching = b.from || b.to;
+  var searching = b.from || b.to || q || typeF !== "all" || hideDups;
+
   st.innerHTML = (searching
-      ? "Найдено: <b>" + shown.length + "</b> из " + items.length
-      : "Всего: <b>" + items.length + "</b>") +
-    (shown.length ? " · период: <b>" + fmtDay(shown[0].dt) + " — " + fmtDay(shown[shown.length - 1].dt) + "</b>" : "") +
-    (dupCount ? " · возможно дублей: <b>" + dupCount + "</b>" : "") +
-    (searching && !shown.length ? " · за этот период фото нет" : "");
+      ? "Показано: <b>" + shown.length + "</b> из " + items.length
+      : "В архиве: <b>" + items.length + "</b> (фото: " + totalPhotos + ", видео: " + totalVideos + ")") +
+    (shown.length ? " · период: <b>" + fmtDay(new Date(shown[0].dt)) + " — " + fmtDay(new Date(shown[shown.length - 1].dt)) + "</b>" : "") +
+    (dupCount ? " · дублей: <b>" + dupCount + "</b>" : "") +
+    (searching && !shown.length ? " · ничего не найдено" : "");
 }
 
 function tileEl(it){
   var t = document.createElement("div");
   t.className = "tile";
-  var d = it.dt;
+  var d = new Date(it.dt);
   var label = pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2);
-  t.innerHTML = it.thumb ? '<img loading="lazy" src="' + it.thumb + '">' :
-                           '<div class="noimg">нет превью</div>';
-  var cap = document.createElement("div");
-  cap.className = "dt";
-  cap.textContent = label + (it.exif ? "" : " *");
-  t.appendChild(cap);
+
+  t.innerHTML = it.thumbUrl
+    ? '<img loading="lazy" src="' + it.thumbUrl + '">'
+    : '<div class="noimg">' + (it.kind === "video" ? "видео" : "нет превью") + '</div>';
+
+  if (it.kind === "video"){
+    var vb = document.createElement("div");
+    vb.className = "vbadge";
+    vb.textContent = "▶ " + (it.duration ? fmtDuration(it.duration) : "видео");
+    t.appendChild(vb);
+  }
+
   if (it.dup){
     var bb = document.createElement("div");
     bb.className = "dup"; bb.textContent = "дубль";
     t.appendChild(bb);
   }
-  t.onclick = function(){
-    var lb = document.getElementById("lightbox");
-    document.getElementById("lbImg").src = it.url;
-    document.getElementById("lbCap").textContent =
-      it.name + " · " + fmtDay(d) + " · " + pad(d.getHours()) + ":" + pad(d.getMinutes()) +
-      (it.exif ? " · EXIF" : " · дата файла");
-    lb.style.display = "flex";
-  };
+
+  if (it.favorite){
+    var fb = document.createElement("div");
+    fb.className = "fav"; fb.textContent = "★";
+    t.appendChild(fb);
+  }
+
+  var cap = document.createElement("div");
+  cap.className = "dt";
+  if (it.caption){
+    var cspan = document.createElement("span");
+    cspan.className = "cap";
+    cspan.textContent = it.caption;
+    cap.appendChild(cspan);
+  }
+  var dspan = document.createElement("span");
+  dspan.textContent = label + (it.exif && !it.manualDate ? "" : " *");
+  cap.appendChild(dspan);
+  t.appendChild(cap);
+
+  t.onclick = function(){ openLightbox(it); };
   return t;
+}
+
+// ================== ПРОСМОТР И РЕДАКТИРОВАНИЕ ==================
+function toLocalInputValue(ms){
+  var d = new Date(ms);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+         "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+
+async function openLightbox(it){
+  currentItem = it;
+  var lb = document.getElementById("lightbox");
+  var media = document.getElementById("lbMedia");
+  media.innerHTML = '<div style="color:#b9b9b9">Загрузка...</div>';
+
+  if (currentOrigUrl){ URL.revokeObjectURL(currentOrigUrl); currentOrigUrl = null; }
+
+  document.getElementById("lbName").textContent = it.name;
+  document.getElementById("edCaption").value = it.caption || "";
+  document.getElementById("edNotes").value = it.notes || "";
+  document.getElementById("edDate").value = toLocalInputValue(it.dt);
+  document.getElementById("edFav").checked = !!it.favorite;
+
+  var d = new Date(it.dt);
+  var info = [
+    "Тип: " + (it.kind === "video" ? "видео" : "фото"),
+    "Размер: " + (it.size / 1024 / 1024).toFixed(2) + " МБ",
+    "Дата: " + fmtDay(d) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()),
+    "Источник даты: " + (it.manualDate ? "изменена вручную" : (it.exif ? "EXIF / метаданные" : "дата файла"))
+  ];
+  if (it.kind === "video" && it.duration){
+    info.push("Длительность: " + fmtDuration(it.duration));
+  }
+  if (it.width && it.height){
+    info.push("Разрешение: " + it.width + "×" + it.height);
+  }
+  if (it.dup) info.push("Отмечено как возможный дубль");
+  document.getElementById("edInfo").innerHTML = info.join("<br>");
+
+  lb.classList.add("show");
+
+  try{
+    var rec = await idbGet("originals", it.id);
+    if (!rec || !rec.blob){
+      media.innerHTML = '<div style="color:#b9b9b9">Файл не найден в базе</div>';
+      return;
+    }
+    currentOrigUrl = URL.createObjectURL(rec.blob);
+    if (it.kind === "video"){
+      media.innerHTML = '<video controls autoplay playsinline src="' + currentOrigUrl + '"></video>';
+    } else {
+      media.innerHTML = '<img src="' + currentOrigUrl + '" alt="">';
+    }
+  }catch(e){
+    media.innerHTML = '<div style="color:#b9b9b9">Ошибка загрузки файла</div>';
+  }
+}
+
+function closeLightbox(){
+  document.getElementById("lightbox").classList.remove("show");
+  document.getElementById("lbMedia").innerHTML = "";
+  if (currentOrigUrl){ URL.revokeObjectURL(currentOrigUrl); currentOrigUrl = null; }
+  currentItem = null;
+}
+
+function resetEditDate(){
+  if (!currentItem) return;
+  document.getElementById("edDate").value = toLocalInputValue(currentItem.originalDt || currentItem.dt);
+}
+
+async function saveEdit(){
+  if (!currentItem) return;
+  var caption = document.getElementById("edCaption").value.trim();
+  var notes = document.getElementById("edNotes").value.trim();
+  var dateVal = document.getElementById("edDate").value;
+  var fav = document.getElementById("edFav").checked;
+
+  var newDt = currentItem.dt;
+  var manual = currentItem.manualDate || false;
+  if (dateVal){
+    var parsed = new Date(dateVal);
+    if (!isNaN(parsed.getTime())){
+      newDt = parsed.getTime();
+      if (newDt !== currentItem.originalDt) manual = true;
+      else manual = false;
+    }
+  }
+
+  currentItem.caption = caption;
+  currentItem.notes = notes;
+  currentItem.dt = newDt;
+  currentItem.manualDate = manual;
+  currentItem.favorite = fav;
+
+  try{
+    await idbPut("meta", currentItem);
+  }catch(e){
+    alert("Не удалось сохранить изменения: " + e);
+    return;
+  }
+
+  render();
+  closeLightbox();
+}
+
+async function deleteCurrent(){
+  if (!currentItem) return;
+  if (!confirm("Удалить «" + currentItem.name + "» из архива?")) return;
+  var id = currentItem.id;
+  closeLightbox();
+  try{
+    await idbDelete("meta", id);
+    await idbDelete("thumbs", id);
+    await idbDelete("originals", id);
+  }catch(e){}
+  var idx = items.findIndex(function(x){ return x.id === id; });
+  if (idx !== -1){
+    if (items[idx].thumbUrl) URL.revokeObjectURL(items[idx].thumbUrl);
+    items.splice(idx, 1);
+  }
+  markDups();
+  render();
 }
 
 // ================== СОБЫТИЯ ==================
 var fp = document.getElementById("fp");
 fp.addEventListener("change", function(e){ handleFiles(e.target.files); fp.value = ""; });
 
+document.getElementById("q").addEventListener("input", render);
 document.getElementById("dateFrom").addEventListener("change", render);
 document.getElementById("dateTo").addEventListener("change", render);
+document.getElementById("typeFilter").addEventListener("change", render);
+document.getElementById("hideDups").addEventListener("change", render);
+
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") closeLightbox();
+});
 
 var drop = document.getElementById("drop");
 document.addEventListener("dragover", function(e){
@@ -423,6 +901,9 @@ document.addEventListener("drop", function(e){
   e.preventDefault(); drop.classList.remove("over");
   if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
 });
+
+// Запуск загрузки сохранённого архива
+loadArchive();
 </script>
 </body>
 </html>
